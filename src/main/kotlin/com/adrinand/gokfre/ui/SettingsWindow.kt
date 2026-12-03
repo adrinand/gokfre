@@ -24,6 +24,8 @@ fun SettingsWindow(
         title = "Gokfre Settings",
         state = rememberWindowState(width = SETTINGS_WINDOW_WIDTH_DP.dp, height = SETTINGS_WINDOW_HEIGHT_DP.dp),
     ) {
-        SettingsScreen(viewModel)
+        GokfreTheme {
+            SettingsScreen(viewModel)
+        }
     }
 }

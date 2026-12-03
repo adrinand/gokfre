@@ -217,6 +217,9 @@ session bus. Design notes live here instead of in code comments.
 - **GNOME extension version gate:** GNOME Shell silently marks extensions
   `OUT OF DATE` when `metadata.json` `shell-version` does not list the running
   major version, so the E2E D-Bus check times out. Add new releases there.
+- **Compose Desktop window themes:** Window content does not inherit composition
+  locals from the application root. Apply `GokfreTheme` inside each window that
+  uses Material components; keep the transparent preview on explicit colors.
 - **E2E does not cover preview focus:** `E2EUtils.sendKeyToWindow` dispatches
   synthetic AWT events directly to the component, bypassing compositor/AWT focus,
   and `waitForPreviewWindow` only checks `isShowing`. When changing focus logic,

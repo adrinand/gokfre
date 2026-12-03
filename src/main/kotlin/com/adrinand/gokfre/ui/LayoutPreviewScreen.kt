@@ -75,13 +75,15 @@ private fun PreviewCell(
     baseFontSize: TextUnit,
     modifier: Modifier = Modifier,
 ) {
-    val purple = Color(PURPLE_COLOR)
+    val accent = GokfrePalette.Accent
     val backgroundColor =
         if (isSelected) {
-            purple.copy(alpha = 0.5f)
+            accent
         } else {
-            Color.Black.copy(alpha = 0.3f)
+            Color.Black.copy(alpha = 0.7f)
         }
+    val contentColor = if (isSelected) GokfrePalette.AccentInk else accent
+    val borderColor = if (isSelected) GokfrePalette.AccentInk else accent.copy(alpha = 0.8f)
 
     BoxWithConstraints(
         modifier =
@@ -89,7 +91,7 @@ private fun PreviewCell(
                 .background(backgroundColor)
                 .border(
                     width = if (isSelected) 3.dp else 1.dp,
-                    color = purple,
+                    color = borderColor,
                 ).padding(vertical = 4.dp, horizontal = 4.dp),
         contentAlignment = Alignment.Center,
     ) {
@@ -97,7 +99,8 @@ private fun PreviewCell(
         val fontSize = minOf(baseFontSize.value, cellFitLimit.value).sp
         Text(
             text = label,
-            color = purple,
+            color = contentColor,
+            fontFamily = GokfreFontFamily,
             fontSize = fontSize,
             fontWeight = FontWeight.Bold,
         )

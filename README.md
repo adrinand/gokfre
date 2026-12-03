@@ -1,142 +1,175 @@
-# gokfre
-A desktop tiling window manager for Linux and macOS. Press the global hotkey to show the layout and pick a tile combination to arrange the currently focused window accordingly.
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/gokfre-banner-dark.png" />
+    <img src="docs/assets/gokfre-banner.png" alt="gokfre" width="600" />
+  </picture>
+</h1>
 
-<img width="2400" height="1350" alt="Screenshot From 2026-08-16 22-57-52" src="https://github.com/user-attachments/assets/178af25c-2913-4c7e-bd84-6a58cfc517bc" />
+<p align="center">
+  <strong>Tiling window management, one hotkey away.</strong>
+</p>
 
-## Requirements
+<p align="center">
+  <a href="https://github.com/adrinand/gokfre/releases/latest">
+    <img src="https://img.shields.io/github/v/release/adrinand/gokfre?style=flat-square&color=F3B53E&labelColor=925A25" alt="Latest release" />
+  </a>
+  <a href="LICENSE">
+    <img src="https://img.shields.io/github/license/adrinand/gokfre?style=flat-square&color=F3B53E&labelColor=925A25" alt="AGPL-3.0 license" />
+  </a>
+</p>
 
-- Linux (X11 or Wayland) or macOS
-- Java 17+
-- Rust toolchain (only needed for Linux builds; the hotkey library is written in Rust)
-- On Linux, your user must be in the `input` and `uinput` groups for the global hotkey to work reliably on Wayland
+**gokfre** is a keyboard-first tiling window manager for Linux and macOS. It
+runs quietly in the system tray: press a global hotkey, choose a tile layout,
+and the window you are working in is moved and resized instantly.
 
-## Setup
+No dragging, no window snapping menus, and no permanent changes to your desktop
+environment.
+
+## How it works
+
+1. Press **Super+K** (**Command+K** on macOS) to open the layout preview over
+   the focused window.
+2. Press a tile key twice for a single tile, or two different keys to select a
+   split.
+3. Gokfre arranges the window and closes the preview.
+
+The preview shows the exact result before anything moves. Press **Backspace** to
+clear a selection or **Escape** to close it.
+
+The grid, tile keys, and global hotkey are configurable from **Settings** in the
+tray menu. Gokfre supports native window management on X11, Wayland, and macOS.
+
+## Install
+
+Download the latest build from [Releases](https://github.com/adrinand/gokfre/releases/latest).
 
 ### Linux
 
-1. Add your user to the `input` and `uinput` groups:
-
-   ```bash
-   sudo usermod -aG input,uinput "$USER"
-   ```
-
-   Then log out and back in (or run `newgrp input` and `newgrp uinput` to apply the change in the current shell).
-
-2. Verify permissions:
-
-   ```bash
-   ls -l /dev/input/event* | head -1
-   ls -l /dev/uinput
-   ```
-
-   `/dev/input/event*` should be readable by the `input` group and `/dev/uinput` should be writable by the `uinput` group.
-
-3. Build and run:
-
-   ```bash
-   ./gradlew run
-   ```
-
-   Gokfre starts hidden in the system tray. Press **Super+K** to toggle the preview window.
-
-### macOS
-
-1. Build and run:
-
-   ```bash
-   ./gradlew run
-   ```
-
-   Gokfre uses the Carbon `RegisterEventHotKey` API for global hotkeys and the Accessibility API to arrange windows. The first run may prompt for accessibility permission; it must be granted for Gokfre to work.
-
-## Global hotkey
-
-- Default: **Super+K**
-- On Linux, the hotkey is registered via the `kbd-global` Rust crate reading from `/dev/input/event*`; this works on both X11 and Wayland.
-- On macOS, the hotkey is registered with Carbon's `RegisterEventHotKey`, so it is consumed before the focused app's own shortcuts. System shortcuts and other apps' global hotkeys cannot be overridden; Gokfre reports a registration error for those combinations.
-
-### Wayland note
-
-On Wayland, `Super+K` can conflict with the compositor's own Super binding (e.g., opening the Activities overview). The built-in hotkey uses the `evdev` listener, which requires access to `/dev/input/event*` and a virtual device via `/dev/uinput`. Both are usually granted by the `input` and `uinput` groups.
-
-If the default hotkey conflicts with your compositor, change it in Gokfre's settings to a combination that is not already bound.
-
-### Native Wayland window management
-
-X11 provides a universal window-management API, but Wayland intentionally does not. Gokfre therefore uses a different backend depending on the session:
-
-| Session | Backend | Notes |
-|---|---|---|
-| X11 | X11 | Works out of the box. |
-| Wayland + GNOME | GNOME Shell extension | Install `gokfre@adrinand` (see below). |
-| Wayland + KDE Plasma | KWin scripting | Works out of the box; nothing to install. |
-| Wayland + other | X11 fallback | Only XWayland windows can be tiled. |
-| macOS | Accessibility API | Grants Accessibility permission when prompted. |
-
-#### Installing the GNOME Shell extension
-
-For local development:
+Choose an AppImage for x86_64 or aarch64, or a `.deb`/`.rpm` for x86_64.
 
 ```bash
-./gradlew installGnomeExtension
+# AppImage
+chmod +x Gokfre-*.AppImage
+./Gokfre-*.AppImage
+
+# Debian / Ubuntu
+sudo apt install ./gokfre_*.deb
+
+# Fedora / RHEL
+sudo dnf install ./gokfre-*.rpm
 ```
 
-Then enable it and restart GNOME Shell (on Wayland this usually requires logging out and back in):
+Gokfre needs access to input devices for its global hotkey. Add your user to the
+`input` and `uinput` groups, then log out and back in:
+
+```bash
+sudo usermod -aG input,uinput "$USER"
+```
+
+> [!WARNING]
+> Members of the `input` group can read keyboard and mouse events from all
+> devices on the machine, while members of `uinput` can inject synthetic input.
+> Remove your user from both groups if you stop using Gokfre's evdev-based
+> hotkey.
+
+If Gokfre reports that `/dev/uinput` is missing, load the kernel module:
+
+```bash
+sudo modprobe uinput
+```
+
+| Session | Window-management setup |
+| --- | --- |
+| X11 | Works out of the box. |
+| GNOME on Wayland | Requires the `gokfre@adrinand` GNOME Shell extension. |
+| KDE Plasma on Wayland | Works out of the box through KWin scripting. |
+| Other Wayland compositors | Falls back to XWayland windows only. |
+
+From a source checkout, copy the GNOME extension into your user extensions
+directory:
+
+```bash
+git clone https://github.com/adrinand/gokfre.git
+mkdir -p ~/.local/share/gnome-shell/extensions/gokfre@adrinand
+cp -r gokfre/extensions/gnome/gokfre@adrinand/. ~/.local/share/gnome-shell/extensions/gokfre@adrinand/
+```
+
+The extension supports GNOME Shell 45–50. Other versions may mark it as out of
+date.
+
+Log out and back in so GNOME discovers it, then enable it:
 
 ```bash
 gnome-extensions enable gokfre@adrinand
 ```
 
-## Tests
+### macOS
+
+1. Download the Apple Silicon or Intel `.dmg` from
+   [Releases](https://github.com/adrinand/gokfre/releases/latest).
+2. Open the disk image and move **Gokfre** to Applications.
+3. Launch Gokfre and grant Accessibility permission when prompted, then restart
+   it.
+
+Or install with Homebrew:
+
+```bash
+brew install --cask adrinand/gokfre/gokfre
+```
+
+The permission can be managed in **System Settings → Privacy & Security →
+Accessibility**.
+
+### First run
+
+Once the required permissions are configured, Gokfre starts hidden in the system
+tray. Press **Super+K** (**Command+K** on macOS) to open the preview. If the
+shortcut is already used by another app or your desktop, choose a different one
+in **Settings**.
+
+## Development
+
+### Requirements
+
+- JDK 21
+- Rust stable for the Linux global-hotkey library
+- Linux: membership in the `input` and `uinput` groups (see above)
+- A desktop session for E2E tests; `xdotool` is required on Linux
+
+### Run from source
+
+```bash
+git clone https://github.com/adrinand/gokfre.git
+cd gokfre
+./gradlew run
+```
+
+Gokfre is built with Kotlin and Compose Desktop. Platform window backends live
+in `core/screen/`, global hotkey providers in `core/hotkey/`, and the Rust Linux
+hotkey library in `lib/gokfre-hotkey/`.
+
+### Tests
 
 ```bash
 ./gradlew check
+cd lib/gokfre-hotkey && cargo test
+cd ../.. && ./gradlew e2e
 ```
 
-This runs Kotlin tests, ktlint, detekt, and the Rust test suite for the hotkey library.
+`./gradlew check` runs the Kotlin tests, ktlint, detekt, and coverage checks.
+`cargo test` is Linux-only. E2E tests need a real desktop; on Wayland they also
+need the GNOME extension or KWin scripting.
 
-## Building a distribution
-
-Local builds produce packages for the host OS:
+### Package
 
 ```bash
-./gradlew package      # .deb / .rpm on Linux, .dmg on macOS
+./gradlew package
 ```
 
-The AppImage is built by the release workflows because it requires `appimagetool`, which the workflows download automatically.
+This creates a `.deb` or `.rpm` on Linux and a `.dmg` on macOS. The release
+workflows build the final AppImages and publish all distribution artifacts.
 
-The release CD workflow (`.github/workflows/cd.yml`) builds and publishes:
+## License
 
-- `Gokfre-<version>-arm64.dmg`
-- `Gokfre-<version>-x86_64.dmg`
-- `gokfre_<version>_amd64.deb`
-- `gokfre-<version>-1.x86_64.rpm`
-- `Gokfre-<version>-x86_64.AppImage`
-- `Gokfre-<version>-aarch64.AppImage`
-
-on every push to `main` for which the version in `build.gradle.kts` has changed.
-
-### Release candidates
-
-To test a packaged build before merging, run the **Release Candidate** workflow
-from Actions and select the branch to package. It builds the same artifacts as
-CD and publishes them as a GitHub prerelease. Dispatch it only after CI for the
-branch is green.
-
-The workflow takes no inputs: it reads the version from `build.gradle.kts` and
-appends `-rc` (for example `1.0.0` becomes `v1.0.0-rc`). If you need another
-candidate for the same release, delete the existing `vX.Y.Z-rc` tag or bump the
-version first. Publishing is gated by the `release-candidate` environment;
-configure required reviewers under **Settings > Environments**. Once approved,
-the prerelease is published immediately, marked `prerelease`, and never becomes
-the latest release.
-
-Native packages cannot carry a SemVer suffix as-is, so the CI build maps
-`X.Y.Z-rc` to `X.Y.Z~rc` for `.deb`/`.rpm` and keeps a numeric `X.Y.Z` version
-for macOS. DMG and AppImage filenames keep the full `-rc` label.
-
-You can build an RC locally by overriding the Gradle version:
-
-```bash
-./gradlew -Pversion=1.0.0-rc package
-```
+Gokfre is free and open source under the
+[GNU Affero General Public License v3.0](LICENSE).
