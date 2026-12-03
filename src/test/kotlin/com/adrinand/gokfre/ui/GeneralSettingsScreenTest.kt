@@ -6,6 +6,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -42,6 +43,7 @@ class GeneralSettingsScreenTest {
         composeTestRule.onNodeWithText("General Settings").assertIsDisplayed()
         composeTestRule.onNodeWithText("Launch at startup").assertIsDisplayed()
         composeTestRule.onNodeWithTag(STARTUP_SWITCH_TAG).assertExists()
+        composeTestRule.onNodeWithContentDescription("Launch at startup").assertExists()
         composeTestRule.onNodeWithTag(INPUT_TAG).assertExists()
         composeTestRule
             .onNodeWithText(model.toggleHotkey.toDisplayString())

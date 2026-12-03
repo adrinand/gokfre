@@ -17,10 +17,12 @@ class AppTest {
     val composeTestRule = createComposeRule()
 
     @Test
-    fun `app mounts and renders layout preview`() {
+    fun `themed preview root renders layout preview`() {
         composeTestRule.setContent {
             val coroutineScope = rememberCoroutineScope()
-            App(remember { SettingsViewModel(coroutineScope) })
+            GokfreTheme {
+                LayoutPreviewScreen(remember { SettingsViewModel(coroutineScope) })
+            }
         }
         composeTestRule.waitForIdle()
 

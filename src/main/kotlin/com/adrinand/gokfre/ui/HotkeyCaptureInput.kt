@@ -1,25 +1,27 @@
 package com.adrinand.gokfre.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.MaterialTheme
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
@@ -31,6 +33,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import com.adrinand.gokfre.core.hotkey.DISPLAY_NAME_TO_KEY_CODE
 import com.adrinand.gokfre.core.hotkey.Hotkey
@@ -50,6 +53,7 @@ fun HotkeyCaptureInput(
     var isCapturing by remember { mutableStateOf(false) }
     val focusRequester = remember { FocusRequester() }
     val pressedModifiers = remember { mutableStateListOf<ModifierKey>() }
+    val currentOnCapturingChanged by rememberUpdatedState(onCapturingChanged)
 
     LaunchedEffect(isCapturing) {
         if (isCapturing) {
@@ -57,7 +61,11 @@ fun HotkeyCaptureInput(
         } else {
             pressedModifiers.clear()
         }
-        onCapturingChanged(isCapturing)
+        currentOnCapturingChanged(isCapturing)
+    }
+
+    DisposableEffect(Unit) {
+        onDispose { currentOnCapturingChanged(false) }
     }
 
     Box(
@@ -111,12 +119,16 @@ fun HotkeyCaptureInput(
                 }
                 .focusable()
                 .clickable { isCapturing = true }
+                .clip(RoundedCornerShape(10.dp))
+                .background(
+                    if (isCapturing) GokfrePalette.AccentWash else GokfrePalette.Background,
+                )
                 .border(
                     width = 1.dp,
-                    color = if (isCapturing) MaterialTheme.colors.primary else Color.Gray,
-                    shape = RoundedCornerShape(4.dp),
+                    color = if (isCapturing) GokfrePalette.Accent else GokfrePalette.BorderStrong,
+                    shape = RoundedCornerShape(10.dp),
                 )
-                .padding(horizontal = 12.dp),
+                .padding(horizontal = 14.dp),
         contentAlignment = Alignment.CenterStart,
     ) {
         Text(
@@ -126,6 +138,8 @@ fun HotkeyCaptureInput(
                 } else {
                     hotkey.toDisplayString()
                 },
+            color = if (isCapturing) GokfrePalette.Brown else GokfrePalette.Text,
+            fontFamily = if (isCapturing) null else FontFamily.Monospace,
         )
     }
 }

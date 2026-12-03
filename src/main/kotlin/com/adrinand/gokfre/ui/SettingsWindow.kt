@@ -30,5 +30,8 @@ fun SettingsWindow(
     ) {
         MacUtilityWindowActivation(window, activator = utilityWindowActivator)
         SettingsScreen(viewModel)
+        GokfreTheme {
+            SettingsScreen(viewModel)
+        }
     }
 }
