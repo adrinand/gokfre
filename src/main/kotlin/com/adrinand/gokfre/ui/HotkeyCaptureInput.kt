@@ -139,7 +139,7 @@ fun HotkeyCaptureInput(
                     hotkey.toDisplayString()
                 },
             color = if (isCapturing) GokfrePalette.Brown else GokfrePalette.Text,
-            fontFamily = if (isCapturing) FontFamily.Default else FontFamily.Monospace,
+            fontFamily = if (isCapturing) null else FontFamily.Monospace,
         )
     }
 }

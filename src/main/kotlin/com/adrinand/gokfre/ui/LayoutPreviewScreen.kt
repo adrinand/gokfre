@@ -100,6 +100,7 @@ private fun PreviewCell(
         Text(
             text = label,
             color = contentColor,
+            fontFamily = GokfreFontFamily,
             fontSize = fontSize,
             fontWeight = FontWeight.Bold,
         )
