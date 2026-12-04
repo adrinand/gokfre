@@ -131,7 +131,7 @@ in **Settings**.
 
 ### Requirements
 
-- JDK 21
+- JDK 25 (LTS)
 - Rust stable for the Linux global-hotkey library
 - Linux: membership in the `input` and `uinput` groups (see above)
 - A desktop session for E2E tests; `xdotool` is required on Linux

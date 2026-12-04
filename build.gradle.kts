@@ -27,14 +27,22 @@ plugins {
     alias(libs.plugins.kover)
 }
 
+require(JavaVersion.current().isCompatibleWith(JavaVersion.VERSION_25)) {
+    "Gokfre must be built with JDK 25 or newer; Gradle is running on ${JavaVersion.current()}"
+}
+
 java {
-    sourceCompatibility = JavaVersion.VERSION_21
-    targetCompatibility = JavaVersion.VERSION_21
+    toolchain {
+        languageVersion.set(JavaLanguageVersion.of(25))
+    }
+    sourceCompatibility = JavaVersion.VERSION_22
+    targetCompatibility = JavaVersion.VERSION_22
 }
 
 kotlin {
+    jvmToolchain(25)
     compilerOptions {
-        jvmTarget.set(JvmTarget.JVM_21)
+        jvmTarget.set(JvmTarget.JVM_22)
     }
 }
 
@@ -76,10 +84,10 @@ dependencies {
     testImplementation(libs.mockk)
 
     // Allows JUnit4 tests to run on the JUnit5 platform
-    testImplementation("org.junit.vintage:junit-vintage-engine:5.10.1")
+    testImplementation("org.junit.vintage:junit-vintage-engine:5.12.2")
 
     // E2E tests use JUnit Jupiter directly.
-    add("e2eImplementation", "org.junit.jupiter:junit-jupiter:5.10.1")
+    add("e2eImplementation", "org.junit.jupiter:junit-jupiter:5.12.2")
 }
 
 val rustDir = layout.projectDirectory.dir("lib/gokfre-hotkey")
@@ -139,6 +147,7 @@ compose.desktop {
             listOf(
                 "--add-opens=java.desktop/java.awt=ALL-UNNAMED",
                 "--add-opens=java.desktop/sun.awt.X11=ALL-UNNAMED",
+                "--enable-native-access=ALL-UNNAMED",
             )
         if (!isLinux) {
             jvmArgs +=
@@ -233,6 +242,14 @@ ktlint {
 }
 
 tasks {
+    withType<JavaCompile>().configureEach {
+        options.release.set(22)
+    }
+
+    withType<dev.detekt.gradle.Detekt>().configureEach {
+        jvmTarget.set("22")
+    }
+
     withType<Test> {
         useJUnitPlatform()
         testLogging.events("passed", "skipped", "failed", "standardOut", "standardError")
@@ -240,6 +257,7 @@ tasks {
         ignoreFailures = false
         dependsOn(copyRustLib)
         systemProperty("jna.library.path", rustLibsDir.get().asFile.absolutePath)
+        jvmArgs("--enable-native-access=ALL-UNNAMED")
         if (!isLinux) {
             jvmArgs(
                 "--add-opens=java.desktop/java.awt=ALL-UNNAMED",

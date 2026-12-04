@@ -29,7 +29,6 @@ fun SettingsWindow(
         alwaysOnTop = isMac(),
     ) {
         MacUtilityWindowActivation(window, activator = utilityWindowActivator)
-        SettingsScreen(viewModel)
         GokfreTheme {
             SettingsScreen(viewModel)
         }
