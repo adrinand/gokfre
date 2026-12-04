@@ -9,9 +9,11 @@ window.
 
 ## Stack
 
-- **Language:** Kotlin 2.0.20 on JVM 17+.
+- **Language:** Kotlin 2.1.10 targeting JVM 22 bytecode.
 - **UI:** JetBrains Compose Desktop 1.7.3.
-- **Build:** Gradle 9 with Kotlin DSL.
+- **Build:** Gradle 9 with Kotlin DSL on the JDK 25 LTS toolchain/runtime.
+  Gradle and packaging must run on JDK 25 because Compose bundles the daemon
+  JVM; the build rejects older daemons.
 - **State:** Compose `mutableStateOf` / `SnapshotStateList`, persisted as JSON
   via kotlinx.serialization.
 - **Native interop:** JNA for platform APIs; Rust `kbd-global` crate for Linux
@@ -20,7 +22,8 @@ window.
 - **D-Bus:** `dbus-java` (core + native unixsocket transport) is used on KDE to
   host the bridge KWin scripts report through.
 - **Testing:** Kotest + JUnit 4 + MockK (Compose UI tests via `createComposeRule`),
-  plus real-desktop E2E tests under `src/e2e/kotlin`.
+  plus real-desktop E2E tests under `src/e2e/kotlin`. Detekt 2 alpha is required
+  because Detekt 1.23 cannot parse the JDK 25 version string.
 
 ## Project layout
 
@@ -203,6 +206,11 @@ session bus. Design notes live here instead of in code comments.
   backend's own work area; `awtWorkAreaForWindowBounds` is AWT-space only. GNOME,
   KDE, and macOS report or cache the work area during capture; X11 resolves it
   from the captured bounds.
+- **Linux preview translucency:** ship a JDK 22+ runtime
+  (JDK-8006421/JDK-8304900); the project pins JDK 25 LTS. Older runtimes can
+  switch a moved window to an opaque `GraphicsConfiguration` and render the
+  preview black. Do not add in-app configuration workarounds: switching
+  configurations recreates the native peer and causes visible blinks.
 - On GNOME, place the preview shell-side (atomic unmaximize + move + maximize);
   client-side moves of a maximized window race the WM and can leave the preview
   maximized on the previous monitor. Capture the logical work area in the same
