@@ -8,12 +8,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.BottomNavigation
-import androidx.compose.material.BottomNavigationItem
-import androidx.compose.material.Divider
-import androidx.compose.material.Icon
-import androidx.compose.material.Scaffold
-import androidx.compose.material.Text
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -41,16 +42,16 @@ fun SettingsScreen(viewModel: SettingsViewModel) {
 
     Scaffold(
         modifier = Modifier.fillMaxSize().testTag("settings-screen"),
-        backgroundColor = GokfrePalette.BackgroundAlt,
+        containerColor = GokfrePalette.BackgroundAlt,
         bottomBar = {
             Column(modifier = Modifier.fillMaxWidth().background(GokfrePalette.Background)) {
-                Divider(color = GokfrePalette.Border, thickness = 1.dp)
-                BottomNavigation(
-                    backgroundColor = GokfrePalette.Background,
+                HorizontalDivider(color = GokfrePalette.Border, thickness = 1.dp)
+                NavigationBar(
+                    containerColor = GokfrePalette.Background,
                     contentColor = GokfrePalette.Muted,
-                    elevation = 0.dp,
+                    tonalElevation = 0.dp,
                 ) {
-                    BottomNavigationItem(
+                    NavigationBarItem(
                         selected = selectedTab == SettingsTab.LAYOUT,
                         onClick = { selectedTab = SettingsTab.LAYOUT },
                         icon = {
@@ -61,11 +62,17 @@ fun SettingsScreen(viewModel: SettingsViewModel) {
                             )
                         },
                         label = { Text("Layout", fontSize = 12.sp, fontWeight = FontWeight.Medium) },
-                        selectedContentColor = GokfrePalette.Brown,
-                        unselectedContentColor = GokfrePalette.Muted,
+                        colors =
+                            NavigationBarItemDefaults.colors(
+                                selectedIconColor = GokfrePalette.Brown,
+                                selectedTextColor = GokfrePalette.Brown,
+                                indicatorColor = Color.Transparent,
+                                unselectedIconColor = GokfrePalette.Muted,
+                                unselectedTextColor = GokfrePalette.Muted,
+                            ),
                         modifier = Modifier.testTag("layout-tab"),
                     )
-                    BottomNavigationItem(
+                    NavigationBarItem(
                         selected = selectedTab == SettingsTab.GENERAL,
                         onClick = { selectedTab = SettingsTab.GENERAL },
                         icon = {
@@ -76,8 +83,14 @@ fun SettingsScreen(viewModel: SettingsViewModel) {
                             )
                         },
                         label = { Text("General", fontSize = 12.sp, fontWeight = FontWeight.Medium) },
-                        selectedContentColor = GokfrePalette.Brown,
-                        unselectedContentColor = GokfrePalette.Muted,
+                        colors =
+                            NavigationBarItemDefaults.colors(
+                                selectedIconColor = GokfrePalette.Brown,
+                                selectedTextColor = GokfrePalette.Brown,
+                                indicatorColor = Color.Transparent,
+                                unselectedIconColor = GokfrePalette.Muted,
+                                unselectedTextColor = GokfrePalette.Muted,
+                            ),
                         modifier = Modifier.testTag("general-tab"),
                     )
                 }

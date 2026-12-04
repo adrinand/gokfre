@@ -13,6 +13,7 @@ dbusjava = "5.1.1"
 mockk = "1.14.4"
 
 [libraries]
+compose-material3 = { group = "org.jetbrains.compose.material3", name = "material3", version.ref = "compose" }
 kotest-runner-junit5 = { group = "io.kotest", name = "kotest-runner-junit5", version.ref = "kotest" }
 kotest-assertions-core = { group = "io.kotest", name = "kotest-assertions-core", version.ref = "kotest" }
 jna-platform = { group = "net.java.dev.jna", name = "jna-platform", version.ref = "jna" }
