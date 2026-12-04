@@ -1,7 +1,7 @@
 package com.adrinand.gokfre.ui
 
-import androidx.compose.material.LocalTextStyle
-import androidx.compose.material.MaterialTheme
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.text.font.FontFamily
@@ -23,9 +23,9 @@ class GokfreThemeTest {
 
         composeTestRule.setContent {
             GokfreTheme {
-                primary = MaterialTheme.colors.primary
-                background = MaterialTheme.colors.background
-                surface = MaterialTheme.colors.surface
+                primary = MaterialTheme.colorScheme.primary
+                background = MaterialTheme.colorScheme.background
+                surface = MaterialTheme.colorScheme.surface
             }
         }
         composeTestRule.waitForIdle()
@@ -42,7 +42,7 @@ class GokfreThemeTest {
 
         composeTestRule.setContent {
             GokfreTheme {
-                bodyFont = MaterialTheme.typography.body1.fontFamily
+                bodyFont = MaterialTheme.typography.bodyLarge.fontFamily
                 localTextFont = LocalTextStyle.current.fontFamily
             }
         }

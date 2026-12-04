@@ -14,12 +14,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.AlertDialog
-import androidx.compose.material.Button
-import androidx.compose.material.Surface
-import androidx.compose.material.Switch
-import androidx.compose.material.SwitchDefaults
-import androidx.compose.material.Text
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -49,9 +49,6 @@ fun GeneralSettingsScreen(
             title = "General Settings",
             description = "Manage startup and the hotkey that opens the preview.",
         )
-
-        Spacer(modifier = Modifier.height(24.dp))
-
         SettingsSectionCard(title = "Startup") {
             Row(
                 modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
@@ -76,9 +73,9 @@ fun GeneralSettingsScreen(
                     onCheckedChange = viewModel::updateLaunchAtStartup,
                     colors =
                         SwitchDefaults.colors(
-                            checkedThumbColor = GokfrePalette.AccentInk,
+                            checkedThumbColor = GokfrePalette.Brown,
                             checkedTrackColor = GokfrePalette.Accent,
-                            uncheckedThumbColor = GokfrePalette.Text,
+                            uncheckedThumbColor = GokfrePalette.Brown,
                             uncheckedTrackColor = GokfrePalette.BorderStrong,
                         ),
                     modifier =
@@ -91,7 +88,7 @@ fun GeneralSettingsScreen(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        SettingsSectionCard(title = "Hotkey") {
+        SettingsSectionCard(title = "Shortcuts") {
             Text(
                 text = "Toggle layout preview",
                 color = GokfrePalette.Text,
@@ -140,26 +137,6 @@ fun GeneralSettingsScreen(
 }
 
 @Composable
-private fun SettingsScreenHeading(
-    title: String,
-    description: String,
-) {
-    Text(
-        text = title,
-        color = GokfrePalette.Text,
-        fontSize = 26.sp,
-        fontWeight = FontWeight.Bold,
-        letterSpacing = (-0.4).sp,
-    )
-    Spacer(modifier = Modifier.height(4.dp))
-    Text(
-        text = description,
-        color = GokfrePalette.Muted,
-        fontSize = 14.sp,
-    )
-}
-
-@Composable
 private fun SettingsSectionCard(
     title: String,
     content: @Composable ColumnScope.() -> Unit,
@@ -177,7 +154,7 @@ private fun SettingsSectionCard(
         shape = RoundedCornerShape(16.dp),
         color = GokfrePalette.Background,
         border = BorderStroke(1.dp, GokfrePalette.Border),
-        elevation = 0.dp,
+        shadowElevation = 0.dp,
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(20.dp),

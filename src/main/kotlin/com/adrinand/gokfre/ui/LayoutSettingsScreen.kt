@@ -18,11 +18,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.AlertDialog
-import androidx.compose.material.ButtonDefaults
-import androidx.compose.material.Surface
-import androidx.compose.material.Text
-import androidx.compose.material.TextButton
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateListOf
@@ -114,7 +114,11 @@ fun LayoutSettingsScreen(viewModel: SettingsViewModel) {
                                     } else {
                                         keyLabels[row][col] = newKey
                                         usedKeys.value =
-                                            usedKeys.value - oldKey + newKey
+                                            buildSet {
+                                                addAll(usedKeys.value)
+                                                remove(oldKey)
+                                                add(newKey)
+                                            }
                                         selectedPosition.value = null
                                     }
                                     return@onKeyEvent true
@@ -128,21 +132,10 @@ fun LayoutSettingsScreen(viewModel: SettingsViewModel) {
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         LaunchedEffect(Unit) { focusRequester.requestFocus() }
-
-        Text(
-            text = "Column and row weights",
-            color = GokfrePalette.Text,
-            fontSize = 22.sp,
-            fontWeight = FontWeight.Bold,
-            letterSpacing = (-0.3).sp,
+        SettingsScreenHeading(
+            title = "Layout Settings",
+            description = "Use + and − to set how much space each column and row takes.",
         )
-        Text(
-            text = "Use + and − to set how much space each column and row takes.",
-            color = GokfrePalette.Muted,
-            fontSize = 13.sp,
-            modifier = Modifier.padding(bottom = 12.dp),
-        )
-
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -350,7 +343,7 @@ fun KeyTile(
                 width = if (isSelected) 2.dp else 1.dp,
                 color = if (isSelected) GokfrePalette.Accent else GokfrePalette.BorderStrong,
             ),
-        elevation = 0.dp,
+        shadowElevation = 0.dp,
     ) {
         Box(
             modifier = Modifier.padding(vertical = 8.dp).fillMaxWidth(),

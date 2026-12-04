@@ -61,6 +61,7 @@ dependencies {
     implementation(libs.dorkbox.systemtray)
     implementation(libs.dbus.java.core)
     implementation(libs.dbus.java.transport.native.unixsocket)
+    implementation(libs.compose.material3)
     runtimeOnly(libs.slf4j.nop)
 
     // Kotest (unit tests)
