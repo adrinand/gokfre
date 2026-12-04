@@ -9,9 +9,11 @@ window.
 
 ## Stack
 
-- **Language:** Kotlin 2.0.20 on JVM 17+.
+- **Language:** Kotlin 2.1.10 targeting JVM 22 bytecode.
 - **UI:** JetBrains Compose Desktop 1.7.3.
-- **Build:** Gradle 9 with Kotlin DSL.
+- **Build:** Gradle 9 with Kotlin DSL on the JDK 25 LTS toolchain/runtime.
+  Gradle and packaging must run on JDK 25 because Compose bundles the daemon
+  JVM; the build rejects older daemons.
 - **State:** Compose `mutableStateOf` / `SnapshotStateList`, persisted as JSON
   via kotlinx.serialization.
 - **Native interop:** JNA for platform APIs; Rust `kbd-global` crate for Linux
@@ -20,7 +22,8 @@ window.
 - **D-Bus:** `dbus-java` (core + native unixsocket transport) is used on KDE to
   host the bridge KWin scripts report through.
 - **Testing:** Kotest + JUnit 4 + MockK (Compose UI tests via `createComposeRule`),
-  plus real-desktop E2E tests under `src/e2e/kotlin`.
+  plus real-desktop E2E tests under `src/e2e/kotlin`. Detekt 2 alpha is required
+  because Detekt 1.23 cannot parse the JDK 25 version string.
 
 ## Project layout
 
@@ -177,6 +180,15 @@ session bus. Design notes live here instead of in code comments.
   confirmation. macOS is the exception: it activates and focuses inside
   `showAndFocusPreview` before the reveal, so the caller must not focus again. Placement/
   maximize must never gate an already visible window.
+- **macOS utility windows:** Gokfre is packaged as an `LSUIElement` agent, so
+  macOS does not activate it or raise a newly created window; settings and warning
+  windows can open behind the active Space's windows. `MacUtilityWindowActivator`
+  (created early in `ApplicationState`) activates the app, calls `toFront`/
+  `requestFocus`, and sets
+  `NSWindowCollectionBehaviorMoveToActiveSpace | Transient`; the preview has its
+  own path in `showAndFocusPreview`. Reaching the native window uses JDK-internal
+  AWT reflection, so the macOS `jvmArgs` open `java.desktop/sun.lwawt` and
+  `java.desktop/sun.lwawt.macosx`; keep them when changing packaging args.
 - **Target capture:** capture the active window once per open on
   `Dispatchers.IO` before the preview is shown, with a short timeout; if it
   fails, still show the preview and keep the previous target. Do not poll the
@@ -194,6 +206,11 @@ session bus. Design notes live here instead of in code comments.
   backend's own work area; `awtWorkAreaForWindowBounds` is AWT-space only. GNOME,
   KDE, and macOS report or cache the work area during capture; X11 resolves it
   from the captured bounds.
+- **Linux preview translucency:** ship a JDK 22+ runtime
+  (JDK-8006421/JDK-8304900); the project pins JDK 25 LTS. Older runtimes can
+  switch a moved window to an opaque `GraphicsConfiguration` and render the
+  preview black. Do not add in-app configuration workarounds: switching
+  configurations recreates the native peer and causes visible blinks.
 - On GNOME, place the preview shell-side (atomic unmaximize + move + maximize);
   client-side moves of a maximized window race the WM and can leave the preview
   maximized on the previous monitor. Capture the logical work area in the same
@@ -217,6 +234,9 @@ session bus. Design notes live here instead of in code comments.
 - **GNOME extension version gate:** GNOME Shell silently marks extensions
   `OUT OF DATE` when `metadata.json` `shell-version` does not list the running
   major version, so the E2E D-Bus check times out. Add new releases there.
+- **Compose Desktop window themes:** Window content does not inherit composition
+  locals from the application root. Apply `GokfreTheme` inside each window that
+  uses Material components; keep the transparent preview on explicit colors.
 - **E2E does not cover preview focus:** `E2EUtils.sendKeyToWindow` dispatches
   synthetic AWT events directly to the component, bypassing compositor/AWT focus,
   and `waitForPreviewWindow` only checks `isShowing`. When changing focus logic,

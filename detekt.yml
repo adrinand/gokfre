@@ -2,23 +2,7 @@ config:
   validation: true
   warningsAsErrors: false
   checkExhaustiveness: false
-  excludes: ''
-
-processors:
-  active: true
-  exclude:
-    - 'DetektProgressListener'
-  # - 'KtFileCountProcessor'
-  # - 'PackageCountProcessor'
-  # - 'ClassCountProcessor'
-  # - 'FunctionCountProcessor'
-  # - 'PropertyCountProcessor'
-  # - 'ProjectCyclomaticComplexityProcessor'
-  # - 'ProjectCognitiveComplexityProcessor'
-  # - 'ProjectLLOCProcessor'
-  # - 'ProjectCLOCProcessor'
-  # - 'ProjectLOCProcessor'
-  # - 'ProjectSLOCProcessor'
+  excludes: []
 
 console-reports:
   active: true
@@ -37,9 +21,9 @@ comments:
     licenseTemplateIsRegex: false
   DeprecatedBlockTag:
     active: false
-  CommentOverPrivateFunction:
+  DocumentationOverPrivateFunction:
     active: false
-  CommentOverPrivateProperty:
+  DocumentationOverPrivateProperty:
     active: false
   EndOfSentenceFormat:
     active: false
@@ -73,21 +57,21 @@ complexity:
   active: true
   CognitiveComplexMethod:
     active: true
-    threshold: 15
+    allowedComplexity: 15
     excludes: ['**/gokfre/ui/**']
   ComplexCondition:
     active: true
-    threshold: 3
+    allowedConditions: 3
     excludes: ['**/gokfre/ui/**']
   ComplexInterface:
     active: true
-    threshold: 10
+    allowedDefinitions: 10
     includeStaticDeclarations: true
     includePrivateDeclarations: true
     ignoreOverloaded: true
   CyclomaticComplexMethod:
     active: true
-    threshold: 15
+    allowedComplexity: 15
     ignoreSingleWhenExpression: false
     ignoreSimpleWhenEntries: false
     ignoreNestingFunctions: false
@@ -107,52 +91,41 @@ complexity:
     ignoredLabels: []
   LargeClass:
     active: true
-    threshold: 600
+    allowedLines: 600
   LongMethod:
     active: true
-    threshold: 60
+    allowedLines: 60
     excludes: ['**/gokfre/ui/**']
   LongParameterList:
     active: true
-    functionThreshold: 7
-    constructorThreshold: 8
+    allowedFunctionParameters: 7
+    allowedConstructorParameters: 8
     ignoreDefaultParameters: false
     ignoreDataClasses: true
     ignoreAnnotatedParameter: []
     excludes: ['**/gokfre/ui/**']
   MethodOverloading:
     active: true
-    threshold: 6
+    allowedOverloads: 6
   NamedArguments:
     active: true
-    threshold: 3
+    allowedArguments: 3
     ignoreArgumentsMatchingNames: false
   NestedBlockDepth:
     active: true
-    threshold: 4
-  NestedScopeFunctions:
-    active: false
-    threshold: 1
-    functions:
-      - 'kotlin.apply'
-      - 'kotlin.run'
-      - 'kotlin.with'
-      - 'kotlin.let'
-      - 'kotlin.also'
-  ReplaceSafeCallChainWithRun:
-    active: true
+    allowedDepth: 4
   StringLiteralDuplication:
     active: true
-    threshold: 3
+    allowedDuplications: 3
     ignoreAnnotation: true
     ignoreStringsRegex: '$^'
   TooManyFunctions:
     active: true
-    thresholdInFiles: 11
-    thresholdInClasses: 11
-    thresholdInInterfaces: 11
-    thresholdInObjects: 11
-    thresholdInEnums: 11
+    allowedFunctionsPerFile: 11
+    allowedFunctionsPerClass: 11
+    allowedFunctionsPerInterface: 11
+    allowedFunctionsPerObject: 11
+    allowedFunctionsPerEnum: 11
     ignoreDeprecated: false
     ignorePrivate: false
     ignoreAnnotatedFunctions: []
@@ -352,13 +325,6 @@ naming:
 
 performance:
   active: true
-  ArrayPrimitive:
-    active: true
-  CouldBeSequence:
-    active: true
-    threshold: 2
-  ForEachOnRange:
-    active: true
   SpreadOperator:
     active: true
   UnnecessaryPartOfBinaryExpression:
@@ -378,19 +344,6 @@ potential-bugs:
     active: true
   Deprecation:
     active: false
-  DontDowncastCollectionTypes:
-    active: true
-  DoubleMutabilityForCollection:
-    active: true
-    mutableTypes:
-      - 'kotlin.collections.MutableList'
-      - 'kotlin.collections.MutableMap'
-      - 'kotlin.collections.MutableSet'
-      - 'java.util.ArrayList'
-      - 'java.util.LinkedHashSet'
-      - 'java.util.HashSet'
-      - 'java.util.LinkedHashMap'
-      - 'java.util.HashMap'
   ElseCaseInsteadOfExhaustiveWhen:
     active: true
   EqualsAlwaysReturnsTrueOrFalse:
@@ -428,16 +381,10 @@ potential-bugs:
     allowExplicitReturnType: true
   InvalidRange:
     active: true
-  IteratorHasNextCallsNextMethod:
-    active: true
-  IteratorNotThrowingNoSuchElementException:
-    active: true
   LateinitUsage:
     active: true
     excludes: ['**/test/**']
     ignoreOnClassesPattern: ''
-  MapGetWithNotNullAssertionOperator:
-    active: true
   MissingPackageDeclaration:
     active: true
   NullCheckOnMutableProperty:
@@ -469,8 +416,6 @@ potential-bugs:
 
 style:
   active: true
-  AlsoCouldBeApply:
-    active: true
   BracesOnIfStatements:
     active: true
   CanBeNonNullable:
@@ -569,9 +514,6 @@ style:
     excludeRawStrings: true
   ModifierOrder:
     active: true
-  MultilineRawStringIndentation:
-    active: true
-    indentSize: 4
   NestedClassesVisibility:
     active: true
   NewLineAtEndOfFile:
@@ -589,8 +531,6 @@ style:
   ProtectedMemberInFinalClass:
     active: true
   RedundantExplicitType:
-    active: true
-  RedundantHigherOrderMapUsage:
     active: true
   ReturnCount:
     active: true
@@ -610,57 +550,29 @@ style:
     excludeGuardClauses: false
   TrailingWhitespace:
     active: true
-  TrimMultilineRawString:
-    active: true
   UnderscoresInNumericLiterals:
     active: false
     acceptableLength: 4
     allowNonStandardGrouping: false
-  UnnecessaryApply:
-    active: true
   UnnecessaryBackticks:
     active: true
   UnnecessaryBracesAroundTrailingLambda:
     active: true
-  UnnecessaryFilter:
-    active: true
   UnnecessaryInheritance:
     active: true
   UnnecessaryInnerClass:
-    active: true
-  UnnecessaryLet:
     active: true
   UnnecessaryParentheses:
     active: true
     allowForUnclearPrecedence: false
   UnusedPrivateClass:
     active: true
-  UseAnyOrNoneInsteadOfFind:
-    active: true
   UseArrayLiteralsInAnnotations:
-    active: true
-  UseCheckNotNull:
-    active: true
-  UseCheckOrError:
     active: true
   UseDataClass:
     active: true
     allowVars: false
-  UseEmptyCounterpart:
-    active: true
-  UseIfEmptyOrIfBlank:
-    active: true
   UseIfInsteadOfWhen:
-    active: true
-  UseOrEmpty:
-    active: true
-  UseRequire:
-    active: true
-  UseRequireNotNull:
-    active: true
-  UseSumOfInsteadOfFlatMapSize:
-    active: true
-  UselessCallOnNotNull:
     active: true
   UtilityClassWithPublicConstructor:
     active: true

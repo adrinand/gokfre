@@ -11,17 +11,17 @@ import java.io.IOException
 import java.util.logging.Logger
 
 interface GokfreHotkeyNative : Library {
-    @Suppress("FunctionName")
+    @Suppress("FunctionName", "FunctionNaming")
     fun gokfre_hotkey_init(): Pointer
 
-    @Suppress("FunctionName")
+    @Suppress("FunctionName", "FunctionNaming")
     fun gokfre_hotkey_register(
         manager: Pointer,
         combo: String,
         callback: GokfreHotkeyCallback,
     ): Int
 
-    @Suppress("FunctionName")
+    @Suppress("FunctionName", "FunctionNaming")
     fun gokfre_hotkey_shutdown(manager: Pointer)
 
     interface GokfreHotkeyCallback : Callback {
