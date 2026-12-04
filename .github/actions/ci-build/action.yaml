@@ -4,11 +4,11 @@ description: Runs the gokfre Gradle build and Rust library tests
 runs:
   using: composite
   steps:
-    - name: Set up JDK 21
+    - name: Set up JDK
       uses: actions/setup-java@v4
       with:
         distribution: 'temurin'
-        java-version: '21'
+        java-version: '25'
 
     - name: Cache Gradle
       uses: gradle/actions/setup-gradle@v4
