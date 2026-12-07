@@ -28,8 +28,6 @@ import com.adrinand.gokfre.viewmodel.SettingsViewModel
 
 private const val SCREEN_FONT_DIVISOR = 30f
 private const val CELL_FIT_FACTOR = 0.30f
-
-// Matches the corner radius macOS uses for standard windows.
 private val MAC_PREVIEW_CORNER_RADIUS = 10.dp
 
 @Composable
