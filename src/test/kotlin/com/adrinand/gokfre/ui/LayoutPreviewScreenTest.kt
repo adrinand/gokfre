@@ -94,6 +94,19 @@ class LayoutPreviewScreenTest {
     }
 
     @Test
+    fun `layout preview renders with rounded external borders`() {
+        composeTestRule.setContent {
+            val coroutineScope = rememberCoroutineScope()
+            val viewModel = remember { SettingsViewModel(coroutineScope) }
+            LayoutPreviewScreen(viewModel, roundedExternalBorders = true)
+        }
+        composeTestRule.waitForIdle()
+
+        composeTestRule.onNodeWithTag("layout-preview").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Q").assertIsDisplayed()
+    }
+
+    @Test
     fun `layout preview highlights selected keys`() {
         composeTestRule.setContent {
             val coroutineScope = rememberCoroutineScope()
