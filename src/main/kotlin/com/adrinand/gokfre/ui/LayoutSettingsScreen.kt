@@ -1,5 +1,7 @@
 package com.adrinand.gokfre.ui
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
@@ -16,11 +18,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.AlertDialog
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Surface
-import androidx.compose.material.Text
-import androidx.compose.material.TextButton
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateListOf
@@ -28,18 +30,24 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.adrinand.gokfre.core.hotkey.getDisplayCharFromKeyEvent
 import com.adrinand.gokfre.viewmodel.SettingsViewModel
+
+private val WEIGHT_CONTROL_WIDTH = 96.dp
+private const val WEIGHT_BUTTON_SIZE_DP = 30
 
 @Suppress("CyclomaticComplexMethod", "LongMethod", "CognitiveComplexMethod", "ComplexCondition")
 @Composable
@@ -79,7 +87,8 @@ fun LayoutSettingsScreen(viewModel: SettingsViewModel) {
     Column(
         modifier =
             Modifier.fillMaxSize()
-                .padding(16.dp)
+                .background(GokfrePalette.BackgroundAlt)
+                .padding(24.dp)
                 .focusRequester(focusRequester)
                 .testTag("layout-screen")
                 .onKeyEvent { keyEvent ->
@@ -105,7 +114,11 @@ fun LayoutSettingsScreen(viewModel: SettingsViewModel) {
                                     } else {
                                         keyLabels[row][col] = newKey
                                         usedKeys.value =
-                                            usedKeys.value - oldKey + newKey
+                                            buildSet {
+                                                addAll(usedKeys.value)
+                                                remove(oldKey)
+                                                add(newKey)
+                                            }
                                         selectedPosition.value = null
                                     }
                                     return@onKeyEvent true
@@ -119,19 +132,15 @@ fun LayoutSettingsScreen(viewModel: SettingsViewModel) {
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         LaunchedEffect(Unit) { focusRequester.requestFocus() }
-
-        Text(
-            text = "Column and row weights",
-            fontSize = 16.sp,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(vertical = 20.dp),
+        SettingsScreenHeading(
+            title = "Layout Settings",
+            description = "Use + and − to set how much space each column and row takes.",
         )
-
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Spacer(modifier = Modifier.width(80.dp))
+            Spacer(modifier = Modifier.width(WEIGHT_CONTROL_WIDTH))
             columnWeights.forEachIndexed { colIndex, weight ->
                 WeightControl(
                     value = weight,
@@ -145,6 +154,7 @@ fun LayoutSettingsScreen(viewModel: SettingsViewModel) {
                     },
                     modifier = Modifier.weight(1f),
                     testTag = "col-$colIndex",
+                    accessibilityLabel = "column ${colIndex + 1}",
                 )
             }
         }
@@ -170,8 +180,9 @@ fun LayoutSettingsScreen(viewModel: SettingsViewModel) {
                             }
                             clearSelectionIfHidden()
                         },
-                        modifier = Modifier.width(80.dp),
+                        modifier = Modifier.width(WEIGHT_CONTROL_WIDTH),
                         testTag = "row-$rowIndex",
+                        accessibilityLabel = "row ${rowIndex + 1}",
                     )
 
                     Row(
@@ -210,8 +221,16 @@ fun LayoutSettingsScreen(viewModel: SettingsViewModel) {
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.Center,
         ) {
-            TextButton(onClick = { addNewRow() }, enabled = rowWeights.size < MAX_ROWS) {
-                Text("Add Row")
+            TextButton(
+                onClick = { addNewRow() },
+                enabled = rowWeights.size < MAX_ROWS,
+                colors =
+                    ButtonDefaults.textButtonColors(
+                        contentColor = GokfrePalette.Brown,
+                        disabledContentColor = GokfrePalette.Faint,
+                    ),
+            ) {
+                Text("Add Row", fontWeight = FontWeight.Medium)
             }
         }
 
@@ -237,42 +256,73 @@ fun WeightControl(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     testTag: String? = null,
+    accessibilityLabel: String = "weight",
 ) {
     Row(
         modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.Center,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
             text = value.toString(),
+            color = GokfrePalette.Text,
             fontSize = 18.sp,
             fontWeight = FontWeight.Medium,
             modifier = Modifier.width(24.dp),
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            textAlign = TextAlign.Center,
         )
-        Text(
-            text = "−",
-            fontSize = 20.sp,
-            fontWeight = FontWeight.Bold,
-            modifier =
-                Modifier.size(28.dp).testTag(testTag?.let { "$it-minus" } ?: "").clickable(
-                    enabled = enabled && value > 0,
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = null,
-                ) { onDecrement() },
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+        WeightButton(
+            label = "−",
+            enabled = enabled && value > 0,
+            onClick = onDecrement,
+            contentDescription = "Decrease $accessibilityLabel",
+            modifier = testTag?.let { Modifier.testTag("$it-minus") } ?: Modifier,
         )
-        Text(
-            text = "+",
-            fontSize = 20.sp,
-            fontWeight = FontWeight.Bold,
-            modifier =
-                Modifier.size(28.dp).testTag(testTag?.let { "$it-plus" } ?: "").clickable(
+        WeightButton(
+            label = "+",
+            enabled = enabled,
+            onClick = onIncrement,
+            contentDescription = "Increase $accessibilityLabel",
+            modifier = testTag?.let { Modifier.testTag("$it-plus") } ?: Modifier,
+        )
+    }
+}
+
+@Composable
+private fun WeightButton(
+    label: String,
+    enabled: Boolean,
+    onClick: () -> Unit,
+    contentDescription: String,
+    modifier: Modifier = Modifier,
+) {
+    Box(
+        modifier =
+            modifier
+                .size(WEIGHT_BUTTON_SIZE_DP.dp)
+                .clip(RoundedCornerShape(8.dp))
+                .background(
+                    if (enabled) GokfrePalette.AccentWash else GokfrePalette.Background,
+                )
+                .border(
+                    width = 1.dp,
+                    color = if (enabled) GokfrePalette.BorderStrong else GokfrePalette.Border,
+                    shape = RoundedCornerShape(8.dp),
+                )
+                .semantics { this.contentDescription = contentDescription }
+                .clickable(
                     enabled = enabled,
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,
-                ) { onIncrement() },
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    onClick = onClick,
+                ),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = label,
+            color = if (enabled) GokfrePalette.Brown else GokfrePalette.Faint,
+            fontSize = 18.sp,
+            fontWeight = FontWeight.Medium,
         )
     }
 }
@@ -284,31 +334,16 @@ fun KeyTile(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val purple = Color(PURPLE_COLOR)
-
     Surface(
-        modifier =
-            modifier
-                .clickable { onClick() }
-                .then(
-                    if (isSelected) {
-                        Modifier.border(
-                            width = 2.dp,
-                            color = MaterialTheme.colors.primary,
-                            shape = RoundedCornerShape(4.dp),
-                        )
-                    } else {
-                        Modifier
-                    },
-                ),
-        color =
-            if (isSelected) {
-                purple.copy(alpha = 0.2f)
-            } else {
-                MaterialTheme.colors.surface.copy(alpha = 0.5f)
-            },
-        shape = RoundedCornerShape(4.dp),
-        elevation = 2.dp,
+        modifier = modifier.clickable { onClick() },
+        color = if (isSelected) GokfrePalette.AccentWash else GokfrePalette.Background,
+        shape = RoundedCornerShape(10.dp),
+        border =
+            BorderStroke(
+                width = if (isSelected) 2.dp else 1.dp,
+                color = if (isSelected) GokfrePalette.Accent else GokfrePalette.BorderStrong,
+            ),
+        shadowElevation = 0.dp,
     ) {
         Box(
             modifier = Modifier.padding(vertical = 8.dp).fillMaxWidth(),
@@ -316,8 +351,9 @@ fun KeyTile(
         ) {
             Text(
                 text = label,
+                color = if (isSelected) GokfrePalette.Brown else GokfrePalette.Text,
                 fontSize = 18.sp,
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight.SemiBold,
             )
         }
     }
