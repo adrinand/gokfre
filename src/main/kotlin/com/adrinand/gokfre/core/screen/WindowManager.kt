@@ -18,6 +18,13 @@ interface WindowManager {
         get() = true
 
     /**
+     * Whether the backend applies preview bounds asynchronously, so the show
+     * path waits for the native frame before revealing the window (macOS).
+     */
+    val appliesPreviewBoundsAsynchronously: Boolean
+        get() = false
+
+    /**
      * Applies one-time platform-specific configuration to the preview window.
      */
     fun configurePreviewWindow(window: Window) {}

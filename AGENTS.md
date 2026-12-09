@@ -172,6 +172,13 @@ session bus. Design notes live here instead of in code comments.
   quirks stay in backends: X11 configures the taskbar hint, macOS activates the
   app and requests AWT focus inside `showAndFocusPreview` before the reveal (the AX call
   must run on the AWT thread), and Linux ties `alwaysOnTop` to visibility.
+- **macOS async frames:** `NSWindow.setFrame` is dispatched with
+  `performOnMainThreadWaiting:NO`, so AWT reports the requested bounds while the
+  native window still shows the old frame. On a monitor switch the show path
+  waits for the peer's `COMPONENT_MOVED`/`COMPONENT_RESIZED` event (250 ms
+  timeout) before the reveal. A timeout reveals anyway and is logged; the monitor
+  is not recorded as placed, so the next open re-runs placement, but AWT may
+  already report the target and cannot force a second native request.
 - **Focus layers:** the preview needs compositor focus, AWT window focus, and
   Compose focus. Make it focusable before mapping (`Window(focusable = true)`,
   `alwaysOnTop = visible`). On show, finish backend placement while the window is

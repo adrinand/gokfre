@@ -19,6 +19,7 @@ class MacWindowManager internal constructor(
     private val source: MacWindowSource,
 ) : SingleBackendWindowManager<WindowHandle.Mac>() {
     override val logger: Logger = Logger.getLogger("com.adrinand.gokfre.core.screen.MacWindowManager")
+    override val appliesPreviewBoundsAsynchronously: Boolean = true
 
     private data class CapturedMacWindow(
         val pid: Long,
