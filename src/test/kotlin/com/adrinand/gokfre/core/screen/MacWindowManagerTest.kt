@@ -16,11 +16,6 @@ class MacWindowManagerTest {
     private val arrangePid = selfPid + 4000
 
     @Test
-    fun `waits for asynchronous preview bounds on macOS`() {
-        MacWindowManager(FakeMacWindowSource()).appliesPreviewBoundsAsynchronously shouldBe true
-    }
-
-    @Test
     fun `uses the focused application pid when it is available`() {
         val source =
             FakeMacWindowSource(

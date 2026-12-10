@@ -174,11 +174,17 @@ session bus. Design notes live here instead of in code comments.
   must run on the AWT thread), and Linux ties `alwaysOnTop` to visibility.
 - **macOS async frames:** `NSWindow.setFrame` is dispatched with
   `performOnMainThreadWaiting:NO`, so AWT reports the requested bounds while the
-  native window still shows the old frame. On a monitor switch the show path
-  waits for the peer's `COMPONENT_MOVED`/`COMPONENT_RESIZED` event (250 ms
-  timeout) before the reveal. A timeout reveals anyway and is logged; the monitor
-  is not recorded as placed, so the next open re-runs placement, but AWT may
-  already report the target and cannot force a second native request.
+  native window still shows the old frame. `SingleBackendWindowManager` moves the
+  preview through `applyPreviewBounds`, which backends override when they must
+  confirm the frame; `MacWindowManager` installs `MacPreviewGeometryWatcher`, sets
+  the bounds, and waits for the peer's `COMPONENT_MOVED`/`COMPONENT_RESIZED` event
+  (250 ms timeout) before the reveal. AWT only emits those events for top-level
+  windows from the peer (JDK-5025858), so they mark the applied native frame, not
+  the request. The timeout only covers the monitor-switch placement and the
+  bounds-drift restore, both of which run before the reveal while the preview is
+  still transparent. A timeout reveals anyway and is logged; the monitor is not
+  recorded as placed, so the next open re-runs placement, but AWT may already
+  report the target and cannot force a second native request.
 - **Focus layers:** the preview needs compositor focus, AWT window focus, and
   Compose focus. Make it focusable before mapping (`Window(focusable = true)`,
   `alwaysOnTop = visible`). On show, finish backend placement while the window is

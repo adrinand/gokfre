@@ -118,12 +118,10 @@ abstract class SingleBackendWindowManager<H : WindowHandle> : WindowManager {
         if (!sameMonitor) {
             val frame = window as? Frame
             frame?.isResizable = true
-            val geometry = startPreviewGeometryWatch(window, workArea)
             try {
-                window.bounds = workArea
+                val applied = applyPreviewBounds(window, workArea)
                 val placed = placePreview(window, workArea, PREVIEW_TIMEOUT_MS)
-                val settled = placed && awaitAppliedPreviewGeometry(window, geometry)
-                lastPreviewWorkArea = if (settled) workArea else null
+                lastPreviewWorkArea = if (applied && placed) workArea else null
             } catch (e: CancellationException) {
                 lastPreviewWorkArea = null
                 throw e
@@ -131,7 +129,6 @@ abstract class SingleBackendWindowManager<H : WindowHandle> : WindowManager {
                 lastPreviewWorkArea = null
                 logger.warning { "Preview placement failed: ${e.message}" }
             } finally {
-                geometry?.close()
                 frame?.isResizable = false
             }
         } else if (window.bounds != awtWorkArea) {
@@ -145,6 +142,17 @@ abstract class SingleBackendWindowManager<H : WindowHandle> : WindowManager {
     }
 
     /**
+     * Applies preview [bounds] and reports whether the backend confirmed the frame.
+     */
+    protected open suspend fun applyPreviewBounds(
+        window: Window,
+        bounds: Rectangle,
+    ): Boolean {
+        window.bounds = bounds
+        return true
+    }
+
+    /**
      * Restores a drifted preview to [target], clearing the recorded monitor when
      * the frame change is not confirmed.
      */
@@ -154,10 +162,8 @@ abstract class SingleBackendWindowManager<H : WindowHandle> : WindowManager {
         target: Rectangle,
     ) {
         logger.info { "Preview bounds drifted to ${window.bounds}; restoring $target" }
-        val geometry = startPreviewGeometryWatch(window, target)
         try {
-            window.bounds = target
-            if (!awaitAppliedPreviewGeometry(window, geometry)) {
+            if (!applyPreviewBounds(window, target)) {
                 lastPreviewWorkArea = null
             }
         } catch (e: CancellationException) {
@@ -166,46 +172,7 @@ abstract class SingleBackendWindowManager<H : WindowHandle> : WindowManager {
         } catch (e: Exception) {
             lastPreviewWorkArea = null
             logger.warning { "Preview bounds restore failed: ${e.message}" }
-        } finally {
-            geometry?.close()
         }
-    }
-
-    /**
-     * Returns a watcher when an async backend must confirm the frame change that
-     * [target] requires.
-     */
-    private fun startPreviewGeometryWatch(
-        window: Window,
-        target: Rectangle,
-    ): PreviewGeometryWatcher? {
-        if (!requiresPreviewGeometryWait(appliesPreviewBoundsAsynchronously, window.bounds, target)) {
-            return null
-        }
-        return PreviewGeometryWatcher(window)
-    }
-
-    /**
-     * Waits for an async backend to report the applied frame and returns whether
-     * it did, so an unconfirmed move is not treated as placed.
-     */
-    private suspend fun awaitAppliedPreviewGeometry(
-        window: Window,
-        watcher: PreviewGeometryWatcher?,
-    ): Boolean {
-        if (watcher == null) return true
-        val started = TimeSource.Monotonic.markNow()
-        val settled = watcher.signal.awaitChange()
-        val elapsedMs = started.elapsedNow().inWholeMilliseconds
-        if (settled) {
-            logger.info { "Preview geometry settled elapsedMs=$elapsedMs" }
-        } else {
-            logger.warning {
-                "Preview frame change not reported after $elapsedMs ms; revealing anyway " +
-                    "(bounds=${window.bounds})"
-            }
-        }
-        return settled
     }
 
     @Suppress("TooGenericExceptionCaught")
