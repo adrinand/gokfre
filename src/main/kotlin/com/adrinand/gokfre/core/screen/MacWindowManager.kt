@@ -7,6 +7,7 @@ import kotlinx.coroutines.ensureActive
 import java.awt.Rectangle
 import java.awt.Window
 import java.util.logging.Logger
+import kotlin.time.TimeSource
 
 /**
  * [WindowManager] implementation for macOS using the Accessibility API.
@@ -78,6 +79,37 @@ class MacWindowManager internal constructor(
                 currentCoroutineContext().ensureActive()
             }
         }.onFailure { logger.warning { "Preview focus failed: ${it.message}" } }
+    }
+
+    /**
+     * Waits for AppKit to apply the new frame so the reveal never shows the old
+     * one; `NSWindow.setFrame` is asynchronous.
+     */
+    override suspend fun applyPreviewBounds(
+        window: Window,
+        bounds: Rectangle,
+    ): Boolean {
+        // A target AWT already reports was requested earlier; there is no new
+        // frame change to wait for, and the placement still has to run.
+        if (window.bounds == bounds) return true
+        val watcher = MacPreviewGeometryWatcher(window)
+        val started = TimeSource.Monotonic.markNow()
+        return try {
+            window.bounds = bounds
+            val settled = watcher.signal.awaitChange()
+            val elapsedMs = started.elapsedNow().inWholeMilliseconds
+            if (settled) {
+                logger.info { "Preview geometry settled elapsedMs=$elapsedMs" }
+            } else {
+                logger.warning {
+                    "Preview frame change not reported after $elapsedMs ms; revealing anyway " +
+                        "(bounds=${window.bounds})"
+                }
+            }
+            settled
+        } finally {
+            watcher.close()
+        }
     }
 
     override suspend fun enterFullscreen(

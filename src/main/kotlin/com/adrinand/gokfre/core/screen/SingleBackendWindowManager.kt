@@ -119,9 +119,9 @@ abstract class SingleBackendWindowManager<H : WindowHandle> : WindowManager {
             val frame = window as? Frame
             frame?.isResizable = true
             try {
-                window.bounds = workArea
+                val applied = applyPreviewBounds(window, workArea)
                 val placed = placePreview(window, workArea, PREVIEW_TIMEOUT_MS)
-                lastPreviewWorkArea = if (placed) workArea else null
+                lastPreviewWorkArea = if (applied && placed) workArea else null
             } catch (e: CancellationException) {
                 lastPreviewWorkArea = null
                 throw e
@@ -132,13 +132,46 @@ abstract class SingleBackendWindowManager<H : WindowHandle> : WindowManager {
                 frame?.isResizable = false
             }
         } else if (window.bounds != awtWorkArea) {
-            logger.info { "Preview bounds drifted to ${window.bounds}; restoring $awtWorkArea" }
-            window.bounds = awtWorkArea
+            restoreDriftedPreviewBounds(window, awtWorkArea)
         }
         if (sameMonitor && keepsPreviewMaximizedWhenHidden) {
             logger.info { "Preview maximize skipped; window stays maximized while hidden" }
         } else if (sameMonitor) {
             reassertPreviewMaximize(window, scope)
+        }
+    }
+
+    /**
+     * Applies preview [bounds] and reports whether the backend confirmed the frame.
+     */
+    protected open suspend fun applyPreviewBounds(
+        window: Window,
+        bounds: Rectangle,
+    ): Boolean {
+        window.bounds = bounds
+        return true
+    }
+
+    /**
+     * Restores a drifted preview to [target], clearing the recorded monitor when
+     * the frame change is not confirmed.
+     */
+    @Suppress("TooGenericExceptionCaught")
+    private suspend fun restoreDriftedPreviewBounds(
+        window: Window,
+        target: Rectangle,
+    ) {
+        logger.info { "Preview bounds drifted to ${window.bounds}; restoring $target" }
+        try {
+            if (!applyPreviewBounds(window, target)) {
+                lastPreviewWorkArea = null
+            }
+        } catch (e: CancellationException) {
+            lastPreviewWorkArea = null
+            throw e
+        } catch (e: Exception) {
+            lastPreviewWorkArea = null
+            logger.warning { "Preview bounds restore failed: ${e.message}" }
         }
     }
 
