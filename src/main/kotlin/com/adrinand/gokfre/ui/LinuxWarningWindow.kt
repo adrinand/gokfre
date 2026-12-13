@@ -14,12 +14,14 @@ fun LinuxWarningWindow(
     requirements: List<LinuxRequirement>,
     onDismiss: () -> Unit,
     utilityWindowActivator: MacUtilityWindowActivator?,
+    visible: Boolean = true,
 ) {
     val content = linuxWarningContent(requirements)
     WarningWindow(
         content = content,
         onDismiss = onDismiss,
         utilityWindowActivator = utilityWindowActivator,
+        visible = visible,
         heightDp = windowHeightDp(content),
     )
 }

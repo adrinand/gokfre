@@ -17,9 +17,11 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Window
@@ -40,15 +42,24 @@ fun WarningWindow(
     onDismiss: () -> Unit,
     onAction: (() -> Unit)? = null,
     utilityWindowActivator: MacUtilityWindowActivator?,
+    visible: Boolean = true,
     widthDp: Int = DEFAULT_WINDOW_WIDTH_DP,
     heightDp: Int = DEFAULT_WINDOW_HEIGHT_DP,
 ) {
+    val state = rememberWindowState(width = widthDp.dp, height = heightDp.dp)
+    LaunchedEffect(widthDp, heightDp) {
+        state.size = DpSize(widthDp.dp, heightDp.dp)
+    }
     Window(
+        visible = visible,
         onCloseRequest = onDismiss,
         title = content.windowTitle,
-        state = rememberWindowState(width = widthDp.dp, height = heightDp.dp),
+        state = state,
         alwaysOnTop = isMac(),
     ) {
+        LaunchedEffect(Unit) {
+            window.warnIfTranslucent(content.windowTitle)
+        }
         MacUtilityWindowActivation(window, activator = utilityWindowActivator)
         WarningDialog(content = content, onDismiss = onDismiss, onAction = onAction)
     }

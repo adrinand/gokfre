@@ -4,8 +4,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import com.adrinand.gokfre.core.screen.MacUtilityWindowActivator
 import java.awt.Window
-import java.awt.event.WindowAdapter
-import java.awt.event.WindowEvent
+import java.awt.event.ComponentAdapter
+import java.awt.event.ComponentEvent
 
 /** Raises a newly opened utility window on macOS `LSUIElement` apps. */
 @Composable
@@ -17,17 +17,17 @@ internal fun MacUtilityWindowActivation(
         return
     }
     DisposableEffect(window, activator) {
+        // windowOpened only fires on the first display, but pre-created windows are shown repeatedly.
         val listener =
-            object : WindowAdapter() {
-                override fun windowOpened(e: WindowEvent) {
+            object : ComponentAdapter() {
+                override fun componentShown(e: ComponentEvent) {
                     activator.activate(window)
                 }
             }
         if (window.isShowing) {
             activator.activate(window)
-        } else {
-            window.addWindowListener(listener)
         }
-        onDispose { window.removeWindowListener(listener) }
+        window.addComponentListener(listener)
+        onDispose { window.removeComponentListener(listener) }
     }
 }
