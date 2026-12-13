@@ -250,6 +250,15 @@ session bus. Design notes live here instead of in code comments.
 - **Compose Desktop window themes:** Window content does not inherit composition
   locals from the application root. Apply `GokfreTheme` inside each window that
   uses Material components; keep the transparent preview on explicit colors.
+- **Window GraphicsConfiguration inheritance:** Compose creates every new window
+  with the `GraphicsConfiguration` of the last focused window
+  (`WindowLocationTracker`), and on Linux that is the transparent preview's
+  per-pixel-translucent (ARGB) configuration once the preview has been focused.
+  Any window created afterwards inherits it and lets the desktop show through
+  on XWayland, or renders nothing at all. `SettingsWindow` and the warning
+  windows are therefore composed permanently and toggle `visible` instead of
+  entering and leaving the composition, so their windows are created at startup
+  with an opaque configuration; new window types must follow the same pattern.
 - **E2E does not cover preview focus:** `E2EUtils.sendKeyToWindow` dispatches
   synthetic AWT events directly to the component, bypassing compositor/AWT focus,
   and `waitForPreviewWindow` only checks `isShowing`. When changing focus logic,

@@ -44,12 +44,14 @@ fun MacAccessibilityWarningWindow(
     utilityWindowActivator: MacUtilityWindowActivator?,
     onDismiss: () -> Unit,
     onOpenSystemSettings: () -> Unit,
+    visible: Boolean = true,
 ) {
     WarningWindow(
         content = MAC_WARNING_CONTENT,
         onDismiss = onDismiss,
         onAction = onOpenSystemSettings,
         utilityWindowActivator = utilityWindowActivator,
+        visible = visible,
         widthDp = WINDOW_WIDTH_DP,
         heightDp = WINDOW_HEIGHT_DP,
     )
