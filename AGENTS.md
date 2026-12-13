@@ -259,8 +259,6 @@ session bus. Design notes live here instead of in code comments.
   windows are therefore composed permanently and toggle `visible` instead of
   entering and leaving the composition, so their windows are created at startup
   with an opaque configuration; new window types must follow the same pattern.
-  `warnIfTranslucent` logs a warning if a non-preview window ends up with a
-  translucency-capable configuration.
 - **E2E does not cover preview focus:** `E2EUtils.sendKeyToWindow` dispatches
   synthetic AWT events directly to the component, bypassing compositor/AWT focus,
   and `waitForPreviewWindow` only checks `isShowing`. When changing focus logic,

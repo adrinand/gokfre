@@ -1,7 +1,6 @@
 package com.adrinand.gokfre.ui
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.rememberWindowState
@@ -27,9 +26,6 @@ fun SettingsWindow(
         state = rememberWindowState(width = SETTINGS_WINDOW_WIDTH_DP.dp, height = SETTINGS_WINDOW_HEIGHT_DP.dp),
         alwaysOnTop = isMac(),
     ) {
-        LaunchedEffect(Unit) {
-            window.warnIfTranslucent(SETTINGS_WINDOW_TITLE)
-        }
         MacUtilityWindowActivation(window, activator = utilityWindowActivator)
         if (isVisible) {
             GokfreTheme {

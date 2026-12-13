@@ -57,9 +57,6 @@ fun WarningWindow(
         state = state,
         alwaysOnTop = isMac(),
     ) {
-        LaunchedEffect(Unit) {
-            window.warnIfTranslucent(content.windowTitle)
-        }
         MacUtilityWindowActivation(window, activator = utilityWindowActivator)
         WarningDialog(content = content, onDismiss = onDismiss, onAction = onAction)
     }
